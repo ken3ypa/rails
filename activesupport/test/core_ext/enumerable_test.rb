@@ -436,6 +436,18 @@ class EnumerableTests < ActiveSupport::TestCase
     assert_equal [ Payment.new(1), Payment.new(5), Payment.new(3) ], values.in_order_of(:price, [ 1, 5 ], filter: false)
   end
 
+  def test_in_order_of_with_filter_false_uses_first_position_for_duplicate_series
+    values = [ Payment.new(3), Payment.new(1), Payment.new(2), Payment.new(4) ]
+    assert_equal [ Payment.new(2), Payment.new(1), Payment.new(3), Payment.new(4) ],
+      values.in_order_of(:price, [ 2, 1, 2 ], filter: false)
+  end
+
+  def test_in_order_of_with_filter_false_preserves_duplicates
+    values = [ Payment.new(5), Payment.new(3), Payment.new(1), Payment.new(5) ]
+    assert_equal [ Payment.new(1), Payment.new(5), Payment.new(5), Payment.new(3) ],
+      values.in_order_of(:price, [ 1, 5 ], filter: false)
+  end
+
   def test_in_order_of_with_filter_false_preserves_nil_elements
     values = [ 3, nil, 1, 2 ]
     assert_equal [ 1, 2, 3, nil ], values.in_order_of(:itself, [ 1, 2, 3 ], filter: false)

@@ -223,10 +223,19 @@ module Enumerable
   # If the Enumerable has additional elements that aren't named in the `series`, these are not included in the result, unless
   # the `filter` option is set to `false`.
   def in_order_of(key, series, filter: true)
+    grouped = group_by(&key)
     if filter
-      group_by(&key).values_at(*series).compact.flatten(1)
+      grouped.values_at(*series).compact.flatten(1)
     else
-      sort_by { |v| series.index(v.public_send(key)) || series.size }
+      ordered = []
+      series.each do |value|
+        if (matches = grouped.delete(value))
+          ordered.concat(matches)
+          break if grouped.empty?
+        end
+      end
+      grouped.each_value { |matches| ordered.concat(matches) }
+      ordered
     end
   end
 
